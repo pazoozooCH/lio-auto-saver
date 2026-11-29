@@ -111,14 +111,14 @@ export function openBackupPanel(opt = {}) {
     if (a === 'home') return home();
     if (a === 'get') return askCode();
     if (a === 'now') {
-      b.disabled = true;
+      b.disabled = true; root.querySelector('.msg').textContent = '⏳ Sichern …';
       try { await backupNow(true); home('✅ Gesichert!'); } catch (err) { home('⚠️ Sichern ging nicht (Internet?)'); }
       return;
     }
     if (a === 'find') {
       const code = clean(root.querySelector('.in').value);
       if (code.length !== 12) return askCode('Der Code hat 12 Zeichen (Buchstaben und Zahlen).');
-      b.disabled = true;
+      b.disabled = true; root.querySelector('.msg').textContent = '⏳ Suchen …';
       try { const d = await fetchBackup(code); if (!d) return askCode('Zu diesem Code gibt es keine Sicherung.'); confirmGet(code, d); }
       catch (err) { askCode('⚠️ Holen ging nicht (Internet?)'); }
       return;
