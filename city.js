@@ -13,7 +13,7 @@ import { makeNetCars } from './netcars.js';
 import { setIsland, islandDist, landDist, SEA_Y, ISLAND_C, MONACO } from './island.js';
 import { buildMonaco, monGround, monRoad, inMonaco, nearMonPier, MON_BOAT, MON_PIER, MON_ROADS, MON_NAME, FERRY, FERRY_Y, FERRY_LEN, FERRY_PATH, ferryAt, ferryLocal, ferryWorld, makeFerry,
   makeMonacoTraffic, stepMonacoTraffic } from './monaco.js';
-import { buildRail, stepRail, trainHit, railDist, railGround, railSurface, onPlatform, STATIONS, railPoints } from './rail.js';
+import { buildRail, stepRail, trainHit, railDist, railYAt, railGround, railSurface, onPlatform, STATIONS, railPoints } from './rail.js';
 import { PARTY, makeParty, partyGeo, birthdayBanner, birthdayCake } from './party.js';
 import { buildService, serviceDist, inService, SERVICES, CITY_SERVICES } from './service.js';
 import { buildSuburbs, suburbDist, inSuburb, suburbRoad, drawSuburbs, SUBURBS, SUB_PLACES } from './suburbs.js';
@@ -612,7 +612,8 @@ function buildWorld() {
     const rr = Math.max(Math.abs(x), Math.abs(z));
     if (rr <= HALF + 60) return -0.06;
     if (inPassRegion(x, z)) return passTerrain(x, z, natural(x, z), 15); // am Berg: das feinere Gelände liegt darüber
-    let gs = groundShape(x, z); const cd = Math.min(countryDist(x, z), suburbDist(x, z), serviceDist(x, z), railDist(x, z) - 9); if (cd < gs.d) gs = { d: cd, y: 0 }; // auch Bauernhof, Strand, Vororte und Tankstellen eben
+    let gs = groundShape(x, z); const cd = Math.min(countryDist(x, z), suburbDist(x, z), serviceDist(x, z), railYAt(x, z) > 0.3 ? 1e9 : railDist(x, z) - 9);
+    if (cd < gs.d) gs = { d: cd, y: 0 }; // auch Bauernhof, Strand, Vororte, Tankstellen und Bahn (ausser auf der Brücke) eben
     const f = smoothstep(24, 100, gs.d); // unter Autobahn, Hafen und Flughafen eben (Hafenbecken tiefer); breiter
     // ebener Rand, sonst ragt das grobe Gelände (20-m-Raster) über die äusserste Spur
     return smoothstep(HALF + 90, HALF + 500, rr) * NZ.fbm(x / 260, z / 260, 4) * 190 * f * skiFade(x, z) + gs.y * (1 - f) + skiH(x, z) - 0.06; // + Schneeberg
@@ -3478,7 +3479,7 @@ function groundAt(x, z) {
   if (inPassRegion(x, z)) return Math.max(0, S.country.ground(x, z)); // auch knapp am Stadtrand: dort liegt schon das Pass-Gelände
   if (Math.abs(x) <= LIMIT && Math.abs(z) <= LIMIT) return 0;
   if (onHighway(x, z)) return hwGround(x, z); // auf der Brücke oben
-  if (railDist(x, z) < 14) return railGround(x, z); // Eisenbahn (eben, Bahnsteige etwas höher)
+  if (railDist(x, z) < 14 && railYAt(x, z) < 0.3) return railGround(x, z); // Eisenbahn (eben, Bahnsteige etwas höher; unter der Bahnbrücke normaler Boden)
   if (onRoads(x, z) || inArea(x, z) || inCountry(x, z) || inSuburb(x, z) || inService(x, z)) return 0;
   const gx = (x + 1100) / 20, gz = (z + 1100) / 20, i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j;
   const a = landAt(i, j), b = landAt(i, j + 1), c = landAt(i + 1, j + 1), d = landAt(i + 1, j);
@@ -4365,9 +4366,9 @@ function stepTrain(dt) {
     if (ev.arrive) showMsg(ev.arrive.name + ' – X: aussteigen', 2.6);
     return;
   }
-  if (w) { const h = trainHit(R, w.x, w.z, 0.4); if (h) { w.x += h.nx * h.d; w.z += h.nz * h.d; } }
+  if (w) { const h = trainHit(R, w.x, w.z, 0.4, w.gy || 0); if (h) { w.x += h.nx * h.d; w.z += h.nz * h.d; } }
   else if (!city.plane && !city.boat && me.alt < 3) {
-    const h = trainHit(R, me.pos.x, me.pos.z, me.radius * 0.8);
+    const h = trainHit(R, me.pos.x, me.pos.z, me.radius * 0.8, (city.gy || 0) + me.alt);
     if (h) {
       me.pos.x += h.nx * (h.d + 0.05); me.pos.z += h.nz * (h.d + 0.05);
       if (!(city.trainHitT > 0) && (Math.abs(me.speed) > 3 || R.T.v > 3)) {
@@ -6704,7 +6705,7 @@ function render(dt) {
     camAhead.set(me.pos.x + fx * 25, y + 4, me.pos.z + fz * 25);
   } else if (city.train && S.rail) { // im Zug: schräg von hinten auf die Lok
     const c = S.rail.cars[0], tx = Math.cos(c.h), tz = Math.sin(c.h);
-    camWant.set(c.x - tx * 34 + tz * 9, 12, c.z - tz * 34 - tx * 9); camAhead.set(c.x + tx * 10, 2, c.z + tz * 10);
+    camWant.set(c.x - tx * 34 + tz * 9, (c.y || 0) + 12, c.z - tz * 34 - tx * 9); camAhead.set(c.x + tx * 10, (c.y || 0) + 2, c.z + tz * 10);
   } else if (w) { // zu Fuss: Kamera hinter dem Kopf
     const wx = Math.cos(w.h), wz = Math.sin(w.h);
     const gy = (w.gy || 0) + (w.jy || 0) * 0.6;

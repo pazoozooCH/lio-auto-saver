@@ -1,64 +1,65 @@
-// Eisenbahn (Wunsch Lionel): Rundstrecke südlich vom Flughafen, zwischen Flughafen und Skigebiet – für city.js.
-// Strecke = abgerundetes Rechteck (RAIL), gerechnet mit Punkten alle 1 m (railAt, railProject); das Gelände dort ist eben
-// (railDist in height()). Zwei Bahnhöfe (STATIONS), Bahnübergänge wo Strassen kreuzen (CROSSINGS, mit Schranken und Blinklicht).
-// Der Zug fährt immer im Kreis, hält an den Bahnhöfen; zu Fuss am Bahnsteig X = einsteigen und mitfahren.
+// Eisenbahn (Wunsch Lionel): Ring um die ganze Insel, 80 m innen neben der Autobahn – für city.js.
+// Strecke parallel zur Autobahn (RAIL_OFF), gerechnet mit Punkten alle 1 m (railAt, railProject); Höhe wie die Autobahn an der
+// gleichen Stelle (railYAt: über die Hafenbucht auf einer eigenen Brücke, so hoch, dass die Fähre darunter durchpasst).
+// Das Gelände daneben ist eben (railDist in height()). Bahnhöfe bei den Zubringern (STATIONS), Bahnübergänge wo Strassen
+// kreuzen (mit Schranken und Blinklicht). Der Zug fährt immer im Kreis, hält an den Bahnhöfen; zu Fuss am Bahnsteig X = einsteigen.
 import * as THREE from 'three';
+import { hwPoint, hwProject, hwY, HW_LEN } from './outskirts.js';
 
-export const RAIL = { x0: 200, x1: 1040, z0: 885, z1: 1180, r: 110 };
+export const RAIL_OFF = 80; // so weit innen neben der Mitte der Autobahn (Ein- und Ausfahrten reichen bis 75)
 export const RAIL_W = 2.2; // halbe Breite des Schotterbetts
 const GAUGE = 1.435;
 // ---------- Strecke ----------
-const PX = [], PZ = [], TX = [], TZ = [];
+const PX = [], PZ = [], PY = [], TX = [], TZ = [], HS = [];
 {
-  const { x0, x1, z0, z1, r } = RAIL, pts = [];
-  const line = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az); for (let k = 0; k < L; k += 0.25) pts.push([ax + (bx - ax) * k / L, az + (bz - az) * k / L]); };
-  const arc = (cx, cz, a0) => { for (let k = 0; k < Math.PI / 2 * r; k += 0.25) { const a = a0 + k / r; pts.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } };
-  // im Uhrzeigersinn von oben links (z0 = Norden): oben nach Osten, rechts nach Süden, unten nach Westen, links nach Norden
-  line(x0 + r, z0, x1 - r, z0); arc(x1 - r, z0 + r, -Math.PI / 2);
-  line(x1, z0 + r, x1, z1 - r); arc(x1 - r, z1 - r, 0);
-  line(x1 - r, z1, x0 + r, z1); arc(x0 + r, z1 - r, Math.PI / 2);
-  line(x0, z1 - r, x0, z0 + r); arc(x0 + r, z0 + r, Math.PI);
-  // gleichmässig alle 1 m
-  let acc = 0, need = 0;
-  for (let k = 0; k < pts.length; k++) {
-    const a = pts[k], b = pts[(k + 1) % pts.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    while (need <= acc + d) { const t = (need - acc) / d; PX.push(a[0] + (b[0] - a[0]) * t); PZ.push(a[1] + (b[1] - a[1]) * t); need += 1; }
-    acc += d;
+  let acc = 0, need = 0, prev = null;
+  for (let hs = 0; hs <= HW_LEN + 0.01; hs += 0.25) {
+    const p = hwPoint(hs), x = p.x - p.tz * RAIL_OFF, z = p.z + p.tx * RAIL_OFF;
+    if (prev) {
+      const d = Math.hypot(x - prev.x, z - prev.z);
+      while (need <= acc + d && d > 0) { const t = (need - acc) / d; PX.push(prev.x + (x - prev.x) * t); PZ.push(prev.z + (z - prev.z) * t); HS.push(prev.hs + (hs - prev.hs) * t); need += 1; }
+      acc += d;
+    }
+    prev = { x, z, hs };
   }
-  for (let k = 0; k < PX.length; k++) { const n = (k + 1) % PX.length, p = (k - 1 + PX.length) % PX.length, dx = PX[n] - PX[p], dz = PZ[n] - PZ[p], l = Math.hypot(dx, dz) || 1; TX.push(dx / l); TZ.push(dz / l); }
+  for (let k = 0; k < PX.length; k++) {
+    const n = (k + 1) % PX.length, q = (k - 1 + PX.length) % PX.length, dx = PX[n] - PX[q], dz = PZ[n] - PZ[q], l = Math.hypot(dx, dz) || 1;
+    TX.push(dx / l); TZ.push(dz / l); PY.push(hwY(HS[k]));
+  }
 }
 export const RAIL_LEN = PX.length;
 const wrap = s => ((s % RAIL_LEN) + RAIL_LEN) % RAIL_LEN;
-// Punkt bei s (Meter entlang der Strecke): x, z und Richtung tx, tz
+// Punkt bei s (Meter entlang der Strecke): x, y, z und Richtung tx, tz
 export function railAt(s, out = {}) {
   s = wrap(s); const i = Math.floor(s), j = (i + 1) % RAIL_LEN, f = s - i;
-  out.x = PX[i] + (PX[j] - PX[i]) * f; out.z = PZ[i] + (PZ[j] - PZ[i]) * f; out.tx = TX[i] + (TX[j] - TX[i]) * f; out.tz = TZ[i] + (TZ[j] - TZ[i]) * f;
+  out.x = PX[i] + (PX[j] - PX[i]) * f; out.z = PZ[i] + (PZ[j] - PZ[i]) * f; out.y = PY[i] + (PY[j] - PY[i]) * f;
+  out.tx = TX[i] + (TX[j] - TX[i]) * f; out.tz = TZ[i] + (TZ[j] - TZ[i]) * f;
   const l = Math.hypot(out.tx, out.tz) || 1; out.tx /= l; out.tz /= l;
   return out;
 }
-// Abstand zur Mittellinie (genau, ohne Punkte: Abstand zum abgerundeten Rechteck)
-export function railDist(x, z) {
-  const { x0, x1, z0, z1, r } = RAIL, ix0 = x0 + r, ix1 = x1 - r, iz0 = z0 + r, iz1 = z1 - r;
-  const dx = Math.max(ix0 - x, 0, x - ix1), dz = Math.max(iz0 - z, 0, z - iz1);
-  if (dx === 0 && dz === 0) return r + Math.min(x - ix0, ix1 - x, z - iz0, iz1 - z);
-  return Math.abs(Math.hypot(dx, dz) - r);
-}
+// Abstand zur Mittellinie (ohne Punkte: über die Autobahn) und Höhe der Strecke dort
+export const railDist = (x, z) => Math.abs(hwProject(x, z).lat - RAIL_OFF);
+export const railYAt = (x, z) => hwY(hwProject(x, z).s);
 export const onRail = (x, z, pad = 0) => railDist(x, z) < RAIL_W + pad;
-// nächster Punkt der Strecke (s und seitlicher Abstand); grob über die Punkte, dann genau
+// nächster Punkt der Strecke (s und Abstand): grob über die Punkte, dann genau
 export function railProject(x, z) {
   let best = 1e9, bi = 0;
-  for (let k = 0; k < RAIL_LEN; k += 4) { const d = (PX[k] - x) ** 2 + (PZ[k] - z) ** 2; if (d < best) { best = d; bi = k; } }
-  for (let k = bi - 4; k <= bi + 4; k++) { const i = (k + RAIL_LEN) % RAIL_LEN, d = (PX[i] - x) ** 2 + (PZ[i] - z) ** 2; if (d < best) { best = d; bi = i; } }
+  for (let k = 0; k < RAIL_LEN; k += 6) { const d = (PX[k] - x) ** 2 + (PZ[k] - z) ** 2; if (d < best) { best = d; bi = k; } }
+  for (let k = bi - 6; k <= bi + 6; k++) { const i = (k + RAIL_LEN) % RAIL_LEN, d = (PX[i] - x) ** 2 + (PZ[i] - z) ** 2; if (d < best) { best = d; bi = i; } }
   return { s: bi, d: Math.sqrt(best) };
 }
 
-// ---------- Bahnhöfe und Bahnübergänge ----------
-// Bahnsteig aussen neben dem Gleis; der Zug hält so, dass er am Bahnsteig steht
+// ---------- Bahnhöfe ----------
+// Bahnsteig innen neben dem Gleis (Seite der Insel), kurz nach dem Bahnübergang beim Zubringer; der Zug hält am Bahnsteig
 export const STATIONS = [
-  { name: '🚉 Bahnhof Flugfeld', x: 620, z: RAIL.z0 },
-  { name: '🚉 Bahnhof Schneeberg', x: 620, z: RAIL.z1 },
-].map(st => { const p = railProject(st.x, st.z), q = railAt(p.s), side = -1; // links in Fahrtrichtung = aussen
-  return { ...st, s: p.s, px: q.x - q.tz * side * 4.6, pz: q.z + q.tx * side * 4.6, tx: q.tx, tz: q.tz, side, len: 76 }; });
+  { name: '🚉 Bahnhof Nord', x: -537, z: -1240 },          // Nordstrasse (Strand, Hafen)
+  { name: '🚉 Bahnhof Raumbahnhof', x: 1180, z: 373 },     // Strasse zum Raumbahnhof
+  { name: '🚉 Bahnhof Schneeberg', x: 1180, z: 1323 },     // Strasse zum Skidorf
+  { name: '🚉 Bahnhof Süd', x: -518, z: 2390 },            // Südstrasse (Flughafen)
+  { name: '🚉 Bahnhof Hafen', x: -1180, z: 697 },          // Zubringer West (vor der Brücke)
+].map(st => { const p = railProject(st.x, st.z), q = railAt(p.s), side = 1; // innen
+  return { ...st, s: p.s, px: q.x - q.tz * side * 4.6, pz: q.z + q.tx * side * 4.6, tx: q.tx, tz: q.tz, side, len: 76 }; })
+  .sort((a, b) => a.s - b.s); // in Fahrtrichtung
 const PLAT_HALF = 2.2, PLAT_Y = 0.55;
 // Bahnsteig: Rechteck entlang des Gleises (Strecken dort gerade)
 export function onPlatform(x, z) {
@@ -69,7 +70,7 @@ export function onPlatform(x, z) {
   return null;
 }
 export const railGround = (x, z) => (onPlatform(x, z) ? PLAT_Y : 0);
-export const railSurface = (x, z) => (onPlatform(x, z) ? 'asphalt' : railDist(x, z) < RAIL_W ? 'gravel' : null);
+export const railSurface = (x, z) => (onPlatform(x, z) ? 'asphalt' : railDist(x, z) < RAIL_W && railYAt(x, z) < 0.3 ? 'gravel' : null);
 
 // ---------- Bauen ----------
 const TRAIN = [{ L: 15, loco: true }, { L: 17 }, { L: 17 }, { L: 17 }], GAP = 1.2;
@@ -77,26 +78,55 @@ export const TRAIN_LEN = TRAIN.reduce((s, c) => s + c.L, 0) + GAP * (TRAIN.lengt
 export function buildRail({ scene, sign, isRoad }) {
   const g = new THREE.Group(); g.userData.noWarp = true; scene.add(g);
   const M = o => new THREE.MeshStandardMaterial({ roughness: 0.8, ...o });
-  // Schotterbett als Band
-  const ribbon = (half, y, mat, step = 2, off = 0) => {
+  // Gleis in Stücken von 300 m (sonst würde immer alles gezeichnet): Schotter, Schwellen, Schienen – in der Höhe der Strecke
+  const ballastM = M({ color: 0x8a847c, roughness: 1 }), sleeperM = M({ color: 0x5b4636 }), steel = M({ color: 0xb8bec6, metalness: 0.85, roughness: 0.3 });
+  const railFoot = M({ color: 0x4b5563, metalness: 0.5 }), concrete = M({ color: 0x9ca3af, roughness: 0.9, side: THREE.DoubleSide });
+  const ribbon = (s0, s1, half, dy, mat, step = 2, off = 0) => { // waagrechtes Band
     const pos = [], idx = [], P = {};
-    for (let s = 0, k = 0; s <= RAIL_LEN; s += step, k++) {
+    for (let s = s0, k = 0; ; s = Math.min(s1, s + step), k++) {
       railAt(s, P); const nx = -P.tz, nz = P.tx;
-      pos.push(P.x + nx * (off - half), y, P.z + nz * (off - half), P.x + nx * (off + half), y, P.z + nz * (off + half));
+      pos.push(P.x + nx * (off - half), P.y + dy, P.z + nz * (off - half), P.x + nx * (off + half), P.y + dy, P.z + nz * (off + half));
       if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      if (s >= s1) break;
     }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; g.add(m); return m;
   };
-  ribbon(RAIL_W, 0.1, M({ color: 0x8a847c, roughness: 1 }));
-  // Schwellen
-  const sleepers = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.14, 2.5), M({ color: 0x5b4636 }), Math.ceil(RAIL_LEN / 0.7));
-  { const P = {}, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3(); let k = 0;
-    for (let s = 0; s < RAIL_LEN - 0.35; s += 0.7) { railAt(s, P); q.setFromAxisAngle(up, -Math.atan2(P.tz, P.tx)); sleepers.setMatrixAt(k++, m4.compose(v.set(P.x, 0.2, P.z), q, one)); }
-    sleepers.count = k; sleepers.instanceMatrix.needsUpdate = true; sleepers.receiveShadow = true; g.add(sleepers); }
-  // Schienen (zwei glänzende Bänder mit Seiten)
-  const steel = M({ color: 0xb8bec6, metalness: 0.85, roughness: 0.3 });
-  for (const side of [-1, 1]) { ribbon(0.04, 0.42, steel, 1, side * GAUGE / 2); const r2 = ribbon(0.05, 0.3, M({ color: 0x4b5563, metalness: 0.5 }), 1, side * GAUGE / 2); r2.position.y = 0; }
+  const wall = (s0, s1, off, dyTop, dyBot, mat, step = 4) => { // senkrechtes Band (Seite der Brücke)
+    const pos = [], idx = [], P = {};
+    for (let s = s0, k = 0; ; s = Math.min(s1, s + step), k++) {
+      railAt(s, P); const x = P.x - P.tz * off, z = P.z + P.tx * off;
+      pos.push(x, P.y + dyTop, z, x, P.y + dyBot, z);
+      if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      if (s >= s1) break;
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo, mat));
+  };
+  const sleeperGeo = new THREE.BoxGeometry(0.26, 0.14, 2.5), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), v3 = new THREE.Vector3();
+  for (let c0 = 0; c0 < RAIL_LEN - 1; c0 += 300) {
+    const c1 = Math.min(RAIL_LEN, c0 + 300);
+    ribbon(c0, c1, RAIL_W, 0.1, ballastM);
+    for (const side of [-1, 1]) { ribbon(c0, c1, 0.04, 0.42, steel, 1.5, side * GAUGE / 2); ribbon(c0, c1, 0.08, 0.3, railFoot, 3, side * GAUGE / 2); }
+    const n = Math.ceil((c1 - c0) / 0.75), sl = new THREE.InstancedMesh(sleeperGeo, sleeperM, n), P = {}; let k = 0;
+    for (let s = c0; s < c1 && k < n; s += 0.75) { railAt(s, P); q4.setFromAxisAngle(up, -Math.atan2(P.tz, P.tx)); sl.setMatrixAt(k++, m4.compose(v3.set(P.x, P.y + 0.2, P.z), q4, one)); }
+    sl.count = k; sl.instanceMatrix.needsUpdate = true; sl.receiveShadow = true; sl.computeBoundingSphere(); g.add(sl);
+  }
+  // Brücke über die Hafenbucht (und ihre Rampen): Platte mit Seitenwänden auf Pfeilern; unter dem Durchgang der Fähre keine Pfeiler
+  { const P = {}; let run = null; const piers = [];
+    const flush = e => { if (run !== null && e - run > 4) { ribbon(run, e, 3.2, -0.05, concrete, 4); ribbon(run, e, 3.2, -0.9, concrete, 4); for (const off of [-3.2, 3.2]) wall(run, e, off, 0.9, -0.9, concrete); } run = null; };
+    for (let s = 0; s <= RAIL_LEN; s += 2) {
+      railAt(s, P);
+      if (P.y > 0.4) { if (run === null) run = s; if (Math.round(s) % 24 === 0 && P.y > 2 && !(P.z > -130 && P.z < 75)) piers.push({ x: P.x, z: P.z, y: P.y, a: -Math.atan2(P.tz, P.tx) }); }
+      else flush(s);
+    }
+    flush(RAIL_LEN);
+    if (piers.length) {
+      const pm = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 1, 4.5), concrete, piers.length);
+      piers.forEach((p, k) => { const top = p.y - 0.9, bot = -24; q4.setFromAxisAngle(up, p.a); pm.setMatrixAt(k, m4.compose(v3.set(p.x, (top + bot) / 2, p.z), q4, new THREE.Vector3(1, top - bot, 1))); });
+      pm.instanceMatrix.needsUpdate = true; pm.computeBoundingSphere(); pm.castShadow = true; g.add(pm);
+    }
+  }
   // Bahnübergänge: wo eine Strasse das Gleis kreuzt (isRoad), Gummiplatten, Andreaskreuze mit Blinklicht und Schranken
   const crossings = [];
   { let inRun = false, s0 = 0; const P = {};
@@ -152,11 +182,11 @@ export function buildRail({ scene, sign, isRoad }) {
     scene.add(car);
     return { ...c, mesh: car };
   });
-  return { g, crossings, cars, T: { s: STATIONS[0].s + TRAIN_LEN / 2, v: 0, wait: 6, next: 1 }, blink: 0 };
+  return { g, crossings, cars, T: { s: STATIONS[0].s + STATIONS[0].len / 2 - 4, v: 0, wait: 6, station: 0, next: 1 % STATIONS.length }, blink: 0 };
 }
 
 // ---------- Fahren ----------
-const VMAX = 22, ACC = 1.1, DEC = 1.0, DWELL = 10;
+const VMAX = 33, ACC = 1.2, DEC = 1.1, DWELL = 10; // bis 120 km/h (die Strecke ist lang)
 const fwd = (a, b) => ((b - a) % RAIL_LEN + RAIL_LEN) % RAIL_LEN; // wie weit b vor a liegt
 const stopAt = st => st.s + st.len / 2 - 4; // Zugspitze steht kurz vor dem Ende des Bahnsteigs
 // Ein Bild: Zug bewegen, Schranken und Lichter; gibt Ereignisse zurück ({ depart, ding })
@@ -176,8 +206,8 @@ export function stepRail(R, dt, night = 0) {
   for (const c of R.cars) {
     const front = T.s - off, rear = front - c.L;
     railAt(front - 2.6, A); railAt(rear + 2.6, B);
-    c.x = (A.x + B.x) / 2; c.z = (A.z + B.z) / 2; c.h = Math.atan2(A.z - B.z, A.x - B.x);
-    c.mesh.position.set(c.x, 0.15, c.z); c.mesh.rotation.y = -c.h;
+    c.x = (A.x + B.x) / 2; c.z = (A.z + B.z) / 2; c.y = (A.y + B.y) / 2; c.h = Math.atan2(A.z - B.z, A.x - B.x);
+    c.mesh.position.set(c.x, c.y + 0.15, c.z); c.mesh.rotation.order = 'YZX'; c.mesh.rotation.set(0, -c.h, Math.atan2(A.y - B.y, c.L - 5.2)); // auf der Brücke bergauf/bergab
     c.mesh.traverse(o => { if (o.userData.lamp) o.material.emissiveIntensity = (o.userData.lamp > 0) === (c === R.cars[0]) ? 0.4 + night * 2.5 : 0.1; });
     off += c.L + GAP;
   }
@@ -196,8 +226,9 @@ export function stepRail(R, dt, night = 0) {
   return ev;
 }
 // Zusammenstoss: Kreis (x, z, r) gegen die Wagen; gibt { nx, nz, d } zurück (wie weit hinausschieben) oder null
-export function trainHit(R, x, z, r) {
+export function trainHit(R, x, z, r, y = 0) {
   for (const c of R.cars) {
+    if (Math.abs((c.y || 0) - y) > 3) continue; // unter der Brücke durch
     const ca = Math.cos(c.h), sa = Math.sin(c.h), dx = x - c.x, dz = z - c.z, a = dx * ca + dz * sa, b = -dx * sa + dz * ca;
     const ha = c.L / 2 + r, hb = 1.45 + r;
     if (Math.abs(a) < ha && Math.abs(b) < hb) {
