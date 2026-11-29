@@ -1653,6 +1653,10 @@ export const MODELS = [
   { file: 'models/supra_lb.glb', len: 4.45, kinds: ['supra'], forward: '+z', paint: /2020PaintTNR_Material1$/, credit: '„2020 LB-Works Toyota Supra A90“ von Ddiaz Design, CC BY-NC-SA 4.0' },
   { file: 'models/vantage_roadster.glb', len: 4.47, kinds: ['vantage'], forward: '+z', paint: /2021Paint_Material1$/, credit: '„2021 Aston Martin Vantage Roadster“ von Ddiaz Design, CC BY-NC-SA 4.0' },
   { file: 'models/aston_dbx.glb', len: 5.04, kinds: ['dbx'], forward: '+z', paint: /2023Paint_Material$/, credit: '„2023 Aston Martin DBX707“ von Ddiaz Design, CC BY-NC-SA 4.0' },
+  // Lastwagen und Kleinwagen aus Lionels Ordner (Wunsch: echte Lastwagen im Verkehr)
+  { file: 'models/truck_dumper.glb', len: 11.0, kinds: ['dumper'], forward: '-x', paint: /^Ascot_ruby_red$/, credit: '„Stanley 320s dumper stock“ von Midnight Club Development, CC BY 4.0' },
+  { file: 'models/truck_flatbed.glb', len: 11.0, kinds: ['flatbed'], forward: '-x', paint: /^Ascot_ruby_red$/, credit: '„Stanley 320s flatbed stock“ von Midnight Club Development, CC BY 4.0' },
+  { file: 'models/suzuki_swift.glb', len: 3.84, kinds: ['swift'], forward: '+z', paint: /^(CarPaint_2_AO|Door_carPaint)$/, credit: '„2022 Suzuki Swift 1.2 GLX“ von Ddiaz Design, CC BY-NC-SA 4.0' },
   { file: 'models/urus.glb', len: 5.11, kinds: ['pickupxl'], forward: '+z', paint: /2018Paint_Material$/, credit: '„2019 Lamborghini Urus“ von Ddiaz Design, CC BY-NC-SA 4.0' },
   { file: 'models/mansory_rr.glb', len: 4.9, kinds: ['mansory'], forward: '+z', paint: /^CarPaint_1$/, credit: '„2016 Mansory Range Rover Sport SVR“ von Ddiaz Design, CC BY-NC-SA 4.0' },
   { file: 'models/trackhawk.glb', len: 4.89, kinds: ['trackhawk'], forward: '+z', paint: /2018Paint_Material$/, credit: '„2018 Jeep Grand Cherokee Trackhawk“ von Ddiaz Design, CC BY-NC-SA 4.0' },
@@ -1677,9 +1681,11 @@ const modelOf = new Map(); // Typ → fertig vorbereitete Modelle (mehrere = Var
 export const hasModel = kind => modelOf.has(kind);
 // Busse und Lastwagen ohne echtes Modell fahren im Verkehr weiter (Haltestellen, Schulbus, Strassenreinigung …), bis es echte
 // Modelle dafür gibt; alle anderen alten Autos werden im Verkehr durch echte ersetzt (realTraffic)
-export const BUS_TRUCK = new Set(['van', 'postauto', 'schoolbus', 'garbage', 'firetruck', 'parcel', 'bakery', 'icecream', 'sweeper', 'dumper', 'cement',
-  'tanker', 'carrier', 'umzug', 'towtruck', 'doubledecker', 'tram', 'policebus', 'camper', 'delivery', 'tractor', 'excavator', 'crane', 'dozer', 'forklift', 'groomer', 'snowplow']);
+export const BUS_TRUCK = new Set(['van', 'postauto', 'schoolbus', 'firetruck', 'sweeper', 'carrier', 'doubledecker', 'tram', 'policebus', 'tractor', 'excavator', 'crane', 'dozer', 'forklift', 'groomer', 'snowplow']);
 export const realTraffic = kind => modelOf.has(kind) || BUS_TRUCK.has(kind);
+// alte Lastwagen (Müllauto, Paketbote, Bäckerwagen, Tankwagen …) fahren als echte Lastwagen (Kipper oder Pritsche)
+const TRUCK_SWAP = new Set(['garbage', 'parcel', 'bakery', 'icecream', 'tanker', 'umzug', 'cement', 'towtruck', 'camper']);
+export const trafficKind = (kind, r = Math.random()) => (TRUCK_SWAP.has(kind) && modelOf.has('dumper') && modelOf.has('flatbed') ? (r < 0.5 ? 'dumper' : 'flatbed') : kind);
 const seedOf = v => { const s = String(v.id || v.seed || ''); let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const modelFor = v => { const L = modelOf.get(v.kind); return L ? L[(v.variant ?? seedOf(v)) % L.length] : null; };
 export const modelVariants = () => [...modelOf.entries()].map(([kind, L]) => [kind, L.length]); // für das Vorwärmen (alle Varianten einmal bauen)

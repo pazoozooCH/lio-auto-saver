@@ -9,7 +9,7 @@
 // Koordinaten wie in city.js: x nach Osten, z nach Süden, s = Strecke entlang des Ovals, lat = seitlich (positiv =
 // rechts in Fahrtrichtung +s, also innen).
 import * as THREE from 'three';
-import { buildCar, animateCar, realTraffic } from './cars3d.js';
+import { buildCar, animateCar, realTraffic, trafficKind } from './cars3d.js';
 import { landDist } from './island.js';
 
 // Mittellinie = Rechteck (x ±half, z cz … cz + L) mit Abstand R rundherum: oben (Norden, hinter dem Pass) nach Osten,
@@ -592,7 +592,7 @@ export function makeHighwayTraffic(scene, kinds, n = Math.round(HW_LEN / 30)) { 
   cars.pool = {};
   for (const type of Object.keys(POOL)) {
     cars.pool[type] = [];
-    const list = KINDS_OF[type].filter(x => kinds[x] && realTraffic(x)); // nur echte Autos (Busse/Lastwagen bis es echte gibt)
+    const list = KINDS_OF[type].map((x, i) => trafficKind(x, i % 2 ? 0.7 : 0.2)).filter(x => kinds[x] && realTraffic(x)); // nur echte Autos (Busse/Lastwagen bis es echte gibt)
     if (!list.length) list.push('car');
     for (let k = 0; k < POOL[type]; k++) {
       const kind = list[k % list.length], v = { kind, color: kinds[kind].color || '#' + pick(COLORS).toString(16).padStart(6, '0'), special: null };

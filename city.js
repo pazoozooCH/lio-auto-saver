@@ -2,7 +2,7 @@
 // Wird von game.js erst geladen, wenn man in die Stadt fährt.
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { buildCar, animateCar, warmUp, makeQuality, mergeStatic, setLod, MODEL_LAMPS, hasModel, modelVariants, MOBILE, ghostLook, realTraffic } from './cars3d.js';
+import { buildCar, animateCar, warmUp, makeQuality, mergeStatic, setLod, MODEL_LAMPS, hasModel, modelVariants, MOBILE, ghostLook, realTraffic, trafficKind } from './cars3d.js';
 import { makeLamps, setLamps, removeLamps, dentAt, dropDents as dropCarDents } from './carlamps.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeNoise, rng, smoothstep, surface, terrain, cloudDome } from './world3d.js';
@@ -1749,6 +1749,7 @@ function makeCar(kinds, i, j, d, s, given = null) {
   const cheap = k => !hasModel(k) || (!['rare', 'epic', 'legendary'].includes((kinds[k] || {}).tier) && !['sports', 'muscle', 'gt3rs'].includes(k)); // Porsche, SLS: teuer
   let kind = POOL[Math.floor(Math.random() * POOL.length)];
   if (!cheap(kind) && Math.random() > 0.06) kind = 'car';
+  kind = trafficKind(kind); // alte Lastwagen → echte Lastwagen
   if (!realTraffic(kind)) { const real = POOL.filter(k => hasModel(k) && cheap(k)); if (real.length) kind = real[Math.floor(Math.random() * real.length)]; } // nur echte Autos (Busse/Lastwagen bis es echte gibt)
   if (kind === 'car' && Math.random() < 0.06) { const lux = Object.keys(kinds).filter(k => hasModel(k) && !cheap(k) && !kinds[k].secret); if (lux.length) kind = lux[Math.floor(Math.random() * lux.length)]; } // selten ein teures
   const v = given || { kind, color: kinds[kind].color || COLORS[Math.floor(Math.random() * COLORS.length)], special: null, seed: Math.floor(Math.random() * 1e6) };
@@ -1975,7 +1976,7 @@ function parkStep(x, z) {
 // Postautos halten an den Haltestellen 🚏 (Leute steigen ein). Der Schulbus hält ab und zu mit Blinklicht: nicht
 // überholen! Ab und zu kommt eine Ambulanz mit Blaulicht von hinten: alle fahren zur Seite; wer sie aufhält, bekommt
 // eine Busse. Nachts (22–5 Uhr) fahren keine Lastwagen, dafür die Strassenwischer.
-const TRUCKS = new Set(['delivery', 'garbage', 'parcel', 'bakery', 'tanker', 'umzug', 'icecream']);
+const TRUCKS = new Set(['delivery', 'garbage', 'parcel', 'bakery', 'tanker', 'umzug', 'icecream', 'dumper', 'flatbed']);
 const isNight = () => { const m = clockMins(); return m >= 22 * 60 || m < 5 * 60; };
 function setupTrafficSpecials(kinds) {
   city.stops = new Map(); city.stopList = [];

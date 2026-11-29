@@ -432,7 +432,8 @@ for (const [kind, base, name, tier] of [['tiguanx', 'car', 'Kompakt-SUV'], ['tig
   // aus Lionels Ordner (Ddiaz Design), mit eigener Seltenheit
   ['ttrs', 'coupe', 'Kompakt-Sportwagen', 'uncommon'], ['m3t', 'kombi', 'Power-Kombi', 'uncommon'], ['trx', 'pickupxl', 'Monster-Pickup', 'rare'],
   ['huracan', 'roadster', 'Supersportwagen offen', 'epic'], ['supra', 'coupe', 'Tuning-Sportwagen', 'rare'], ['vantage', 'roadster', 'Luxus-Roadster', 'rare'],
-  ['dbx', 'luxsuv', 'Super-SUV', 'epic']]) KINDS[kind] = { ...KINDS[base], name, look: KINDS[base].look || base, ...(tier ? { tier } : {}) };
+  ['dbx', 'luxsuv', 'Super-SUV', 'epic'],
+  ['swift', 'kompakt', 'Kleinwagen', 'common'], ['flatbed', 'dumper', 'Pritschenwagen', 'rare']]) KINDS[kind] = { ...KINDS[base], name, look: KINDS[base].look || base, ...(tier ? { tier } : {}) };
 
 // Keine Fantasie-Fahrzeuge mehr (Wunsch: nur richtige Autos): sie bleiben als Daten (alte Spielstände, Online-Mitspieler),
 // sind aber nirgends mehr zu bekommen; wer eines hat, bekommt dafür ein echtes Auto gleicher Seltenheit (RETIRED).
@@ -2887,7 +2888,7 @@ const PAINT_FACTOR = { gold: 2, rainbow: 3, diamond: 5, obsidian: 8 };
 // Fester Wert je echtem Auto nach dem Preis im echten Leben (Wunsch Lionel): ungefährer Preis in Dollar (neu bzw. heute gebraucht),
 // linear umgerechnet – das günstigste 20 Münzen, das teuerste 15'000. Verkaufen = Wert, Autohändler = doppelter Wert.
 const REAL_PRICE = {
-  delivery: 9000, oldtimer: 15000, mini: 24000, minivan: 28000, kompakt: 30000, tiguan24: 32000, police: 45000, tiguanx: 45000,
+  delivery: 9000, oldtimer: 15000, swift: 18000, flatbed: 85000, dumper: 95000, mini: 24000, minivan: 28000, kompakt: 30000, tiguan24: 32000, police: 45000, tiguanx: 45000,
   kodiaq: 45000, hatch: 48000, q5: 52000, offroad: 55000, ecar: 55000, safari: 60000, coupe: 70000, roadster: 75000, ttrs: 75000,
   supra: 80000, trackhawk: 90000, trx: 90000, smart: 95000, m3t: 100000, e63: 110000, kombi: 120000, jeep: 140000, sports: 135000,
   car: 150000, ambulance: 150000, vantage: 160000, limo: 185000, bentley: 220000, pickupxl: 230000, huracan: 230000, gt3rs: 240000,
@@ -2968,7 +2969,7 @@ function drawVersion() {
   ctx.fillText(versionText(), W - 12, H - 8);
   // Danke (CC BY verlangt die Nennung): klein, automatisch umbrochen, unter den Knöpfen und links neben der Version
   ctx.textAlign = 'left'; ctx.font = '9px system-ui, sans-serif'; ctx.globalAlpha = 0.65;
-  const credit = '3D-Automodelle von Sketchfab (Creative Commons): mk2design · MMC Works · NewViStudios · Ddiaz Design · Tiaan Pretorius · SINNIK · Dave Love · David & 3D · '
+  const credit = '3D-Automodelle von Sketchfab (Creative Commons): mk2design · MMC Works · NewViStudios · Ddiaz Design · Midnight Club Development · Tiaan Pretorius · SINNIK · Dave Love · David & 3D · '
     + 'Jose Bronze · GRIP420 · BloxBloger · Outlaw Games · vecarz · Karol Miklas · Black Snow · jkazulyblanco · PROJECT CAR90 · Randomness · 3dShowroom · temich. '
     + 'Motorgeräusche von freesound.org: Andreabarata · Damsteegt · whillsway · Quold · Robo9418 · mrpeet · FritzSounds · jtvdb · cheesepuff · '
     + 'Jonas_Jocys · FFKoenigsegg20012017 · firefreak · EverydaySounds · ikbenraar – danke! (Listen in cars3d.js MODELS und sound.js)';
@@ -3034,7 +3035,7 @@ function drawQuit() {
 // auf dem Startbildschirm ein Update-Knopf; kommt man auf dem Startbildschirm in die App zurück, wird gleich aktualisiert.
 // APP_FILES: alle Dateien des Spiels (beim Hinzufügen einer Datei hier ergänzen).
 const APP_FILES = ['./', 'index.html', 'game.js', 'version.js', 'press3d.js', 'race.js', 'drag.js', 'cars3d.js', 'world3d.js',
-  'online.js', 'sound.js', 'city.js', 'tracks.js', 'stunt.js', 'netcars.js', 'chat.js', 'fx.js', 'viewer.js', 'photo.js', 'outskirts.js', 'country.js', 'moon.js', 'look.js', 'suburbs.js', 'island.js', 'monaco.js', 'carlamps.js', 'review.js', 'service.js', 'party.js', 'rail.js', 'models/lowpoly_generic_suv.glb', 'models/mmc_generic_small_suv.glb', 'models/cullinan.glb', 'models/g_class.glb', 'models/ferrari_488.glb', 'models/lambo_revuelto.glb', 'models/laferrari.glb', 'models/porsche_gt2rs.glb', 'models/porsche_911_4s.glb', 'models/bmw_m4.glb', 'models/corvette_c8.glb', 'models/maybach.glb', 'models/audi_rs6.glb', 'models/audi_r8.glb', 'models/jesko.glb', 'models/koenigsegg_one1.glb', 'models/pagani_imola.glb', 'models/cayenne.glb', 'models/defender.glb', 'models/suburban.glb', 'models/express_van.glb', 'models/mclaren_765lt.glb', 'models/bugatti_tourbillon.glb', 'models/golf_gti.glb', 'models/cadillac_xt6.glb', 'models/police_charger.glb', 'models/urus.glb', 'models/mansory_rr.glb', 'models/trackhawk.glb', 'models/e63_wagon.glb', 'models/porsche_gt3rs.glb', 'models/tiguan_x.glb', 'models/tiguan_2024.glb', 'models/sls_amg.glb', 'models/bmw_x2.glb', 'models/lotus_exige.glb', 'models/jeep_renegade.glb', 'models/mclaren_p1.glb', 'models/ambulance.glb', 'models/bentley_gt.glb', 'models/skoda_kodiaq.glb', 'models/audi_q5.glb', 'models/temerario.glb', 'models/audi_tt_rs.glb', 'models/bmw_m3_touring.glb', 'models/ram_trx.glb', 'models/huracan_spyder.glb', 'models/supra_lb.glb', 'models/vantage_roadster.glb', 'models/aston_dbx.glb', 'sounds/car_idle.wav', 'sounds/coupe_idle.wav', 'sounds/gt3rs_idle.wav', 'sounds/hyperev_idle.wav', 'sounds/jeep_idle.wav', 'sounds/kombi_idle.wav', 'sounds/kompakt_idle.wav', 'sounds/luxsuv_idle.wav', 'sounds/muscle_idle.wav', 'sounds/offroad_idle.wav', 'sounds/racer_idle.wav', 'sounds/roadster_idle.wav', 'sounds/sports_idle.wav', 'sounds/supercar_idle.wav', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png'];
+  'online.js', 'sound.js', 'city.js', 'tracks.js', 'stunt.js', 'netcars.js', 'chat.js', 'fx.js', 'viewer.js', 'photo.js', 'outskirts.js', 'country.js', 'moon.js', 'look.js', 'suburbs.js', 'island.js', 'monaco.js', 'carlamps.js', 'review.js', 'service.js', 'party.js', 'rail.js', 'models/lowpoly_generic_suv.glb', 'models/mmc_generic_small_suv.glb', 'models/cullinan.glb', 'models/g_class.glb', 'models/ferrari_488.glb', 'models/lambo_revuelto.glb', 'models/laferrari.glb', 'models/porsche_gt2rs.glb', 'models/porsche_911_4s.glb', 'models/bmw_m4.glb', 'models/corvette_c8.glb', 'models/maybach.glb', 'models/audi_rs6.glb', 'models/audi_r8.glb', 'models/jesko.glb', 'models/koenigsegg_one1.glb', 'models/pagani_imola.glb', 'models/cayenne.glb', 'models/defender.glb', 'models/suburban.glb', 'models/express_van.glb', 'models/mclaren_765lt.glb', 'models/bugatti_tourbillon.glb', 'models/golf_gti.glb', 'models/cadillac_xt6.glb', 'models/police_charger.glb', 'models/urus.glb', 'models/mansory_rr.glb', 'models/trackhawk.glb', 'models/e63_wagon.glb', 'models/porsche_gt3rs.glb', 'models/tiguan_x.glb', 'models/tiguan_2024.glb', 'models/sls_amg.glb', 'models/bmw_x2.glb', 'models/lotus_exige.glb', 'models/jeep_renegade.glb', 'models/mclaren_p1.glb', 'models/ambulance.glb', 'models/bentley_gt.glb', 'models/skoda_kodiaq.glb', 'models/audi_q5.glb', 'models/temerario.glb', 'models/audi_tt_rs.glb', 'models/bmw_m3_touring.glb', 'models/ram_trx.glb', 'models/huracan_spyder.glb', 'models/supra_lb.glb', 'models/vantage_roadster.glb', 'models/aston_dbx.glb', 'models/truck_dumper.glb', 'models/truck_flatbed.glb', 'models/suzuki_swift.glb', 'sounds/car_idle.wav', 'sounds/coupe_idle.wav', 'sounds/gt3rs_idle.wav', 'sounds/hyperev_idle.wav', 'sounds/jeep_idle.wav', 'sounds/kombi_idle.wav', 'sounds/kompakt_idle.wav', 'sounds/luxsuv_idle.wav', 'sounds/muscle_idle.wav', 'sounds/offroad_idle.wav', 'sounds/racer_idle.wav', 'sounds/roadster_idle.wav', 'sounds/sports_idle.wav', 'sounds/supercar_idle.wav', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png'];
 const UPDATE_BTN = { x: W - 262, y: 14, w: 248, h: 46 };
 const appUpdate = { info: null, busy: false, last: 0 };
 
@@ -3432,6 +3433,7 @@ const MODEL_NAMES = {
   trackhawk: ['Jiip Grand Tschiroki'], mansory: ['Mansori Rench Rover'], bentley: ['Bentlei Kontinental GT'], kodiaq: ['Schkoda Kodiak'], q5: ['Audo Ku-Fünf'],
   ttrs: ['Audo Te-Te Er-Es'], m3t: ['BeEmVau Em-Drei Turing'], trx: ['Rem Te-Er-Iks'], huracan: ['Lambini Hurakan Spaider'],
   supra: ['Toyoto Supro Wiedbodi'], vantage: ['Aschton Martin Wäntitsch'], dbx: ['Aschton Martin Di-Bi-Iks'],
+  swift: ['Suzuki Swifti'], dumper: ['Stänli Kipper'], flatbed: ['Stänli Pritsche'],
 };
 const nameSeed = v => { const s = String(v.id || v.seed || ''); let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 function vehicleName(v) { // Name dieses Fahrzeugs (echtes Auto: sein lustiger Name)
@@ -3447,7 +3449,7 @@ const kindName = kind => (MODEL_NAMES[kind] ? MODEL_NAMES[kind].join(' / ') : (K
 // Shop nur mit echten Autos (Wunsch Lionel): Typen mit echtem 3D-Modell – gleich halten mit MODELS in cars3d.js.
 // Gibt es in der gezogenen Seltenheit (noch) kein echtes Auto, kommt das echte Auto mit der nächsten Seltenheit.
 const MODEL_KINDS = ['offroad', 'minivan', 'luxsuv', 'jeep', 'supercar', 'hyperev', 'hyper', 'gtcar', 'sports', 'coupe', 'roadster', 'limo', 'kombi', 'racer', 'lemans', 'gtlegend', 'musclegt', 'car', 'safari', 'oldtimer', 'delivery', 'stockcar', 'luxlimo', 'kompakt', 'ecar', 'police', 'pickupxl', 'muscle', 'hatch', 'smart', 'mini', 'formula', 'ambulance',
-  'tiguanx', 'tiguan24', 'e63', 'gt3rs', 'trackhawk', 'mansory', 'bentley', 'kodiaq', 'q5', 'ttrs', 'm3t', 'trx', 'huracan', 'supra', 'vantage', 'dbx'];
+  'tiguanx', 'tiguan24', 'e63', 'gt3rs', 'trackhawk', 'mansory', 'bentley', 'kodiaq', 'q5', 'ttrs', 'm3t', 'trx', 'huracan', 'supra', 'vantage', 'dbx', 'swift', 'dumper', 'flatbed'];
 const tierRank = t => (t === 'admin' ? 5 : t === 'eigenbau' ? 3 : TIER_ORDER.indexOf(t));
 function modelKind(tier) {
   const same = MODEL_KINDS.filter(k => KINDS[k] && KINDS[k].tier === tier);

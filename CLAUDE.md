@@ -208,7 +208,8 @@ Browser-Spiel ohne Build: `index.html` + `game.js` (Spiellogik, Menüs und 2D-Ze
   Rückspiegel bei schöner Grafik ein eigenes Bild ohne Tonwert (`rtLin`), sonst wechseln die Shader jedes Bild.
 - Nur noch echte Autos (Wunsch Lionel): alle Typen ohne echtes Modell sind `secret` und haben `realAs` (game.js, echtes Auto gleicher
   Seltenheit); `realVehicle` wandelt eigene Fahrzeuge beim Laden um (auch geparkte/Autohaus: `realKind` in city.js). Im Verkehr nur
-  `realTraffic` (cars3d.js): echte Modelle plus `BUS_TRUCK` (Busse, Lastwagen – bleiben, bis es echte Modelle dafür gibt).
+  `realTraffic` (cars3d.js): echte Modelle plus `BUS_TRUCK` (Busse, Feuerwehr, Strassenwischer – bleiben, bis es echte Modelle gibt);
+  alte Lastwagen (Müllauto, Paketbote, Tankwagen …) fahren als echte Lastwagen (`trafficKind`: Stanley Kipper `dumper` / Pritsche `flatbed`).
   Schrottplatz entfernt (Eigenbauten → echte Autos). LIONEL X: echtes Modell Lamborghini Temerario, immer rot (`ALWAYS_PAINT`).
 - `review.js` (öffnen setzt `state = 'review'`: Presse/Ton stehen still; Tippfläche gross für das Handy): Review-Seite für Lionel (3× auf „Ersteller: LIONEL“, `reviewTap` in game.js; nur freigeschaltete Geräte,
   beim ersten Mal Code-Abfrage → `reviewers/<uid>`): alle Autos in 3D, Blinker/Warnblinker/Nacht/Bremse, Delle/Reparieren,

@@ -113,6 +113,9 @@ const KIND_PROFILE = {
   supra: E(6, 800, 7000, 0.95, 0.5, { turbo: 0.55, pops: 0.7, res: 240 }),                     // Toyota Supra
   vantage: E(8, 800, 7000, 0.95, 0.55, { turbo: 0.4, burble: 0.45, pops: 0.8, res: 230 }),     // Aston Martin Vantage
   dbx: E(8, 750, 7000, 0.9, 0.6, { turbo: 0.4, burble: 0.4, res: 210 }),                       // Aston Martin DBX707
+  swift: E(4, 800, 6500, 0.72, 0.45, { res: 210 }),                                             // Suzuki Swift
+  dumper: E(6, 600, 2600, 0.45, 0.85, { knock: 0.75, turbo: 0.45, res: 110 }),                   // Stanley Kipper (Diesel)
+  flatbed: E(6, 600, 2600, 0.45, 0.85, { knock: 0.75, turbo: 0.45, res: 110 }),                  // Stanley Pritsche (Diesel)
   q5: E(4, 760, 6500, 0.8, 0.55, { turbo: 0.35, res: 200 }), tiguanx: E(4, 800, 6500, 0.78, 0.5, { turbo: 0.3 }),
   tiguan24: E(4, 820, 6300, 0.7, 0.5, { turbo: 0.25 }), ecar: E(6, 650, 6500, 0.6, 0.7, { res: 170 }), // Cadillac V6
   kompakt: E(4, 850, 6800, 0.95, 0.5, { turbo: 0.5, pops: 0.6, res: 240 }),              // Golf GTI
