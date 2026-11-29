@@ -858,7 +858,7 @@ function render(dt) {
     camWant.set(me.x - fx * back, me.y + 3.6, me.z - fz * back);
     camAt.set(me.x + fx * 5, me.y + 1.2, me.z + fz * 5);
   }
-  if (!cockpit(m, cam, camMode === COCKPIT && !me.loop)) {
+  if (!cockpit(m, cam, camMode === COCKPIT && !me.loop, { steer: me.steer || 0, kmh: Math.abs(me.speed) * 3.6 })) {
     cam.position.lerp(camWant, 1 - Math.exp(-dt * (me.loop ? 3 : 5)));
     cam.position.y = Math.max(cam.position.y, groundAt(cam.position.x, cam.position.z) + 1.2);
     camLook.lerp(camAt, 1 - Math.exp(-dt * 8));

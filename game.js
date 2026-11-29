@@ -2998,7 +2998,6 @@ function drawCredits() {
   ctx.fillStyle = 'rgba(255,255,255,0.6)';
   ctx.font = '13px system-ui, sans-serif';
   ctx.fillText('Ersteller: LIONEL', W - 14, y);
-  ctx.fillText('Mitarbeiter: MAEL', W - 14, y + 17);
 }
 
 // ---------- Beenden ----------
@@ -5125,7 +5124,7 @@ canvas.addEventListener('pointerdown', e => {
       if (inRect(px, py, QUIT_BTN)) quitApp();
       else if (appUpdate.info && inRect(px, py, UPDATE_BTN)) applyUpdate();
       else if (inRect(px, py, VERSION_AREA)) secretTap();
-      else if (inRect(px, py, { x: W - 210, y: creditsY() - 12, w: 210, h: 52 })) reviewTap(); // gross, damit es auf dem Handy gut trifft (beide Namen)
+      else if (inRect(px, py, { x: W - 210, y: creditsY() - 14, w: 210, h: 44 })) reviewTap(); // gross, damit es auf dem Handy gut trifft
       else if (inRect(px, py, RACE_BTN)) openMenu('racemenu');
       else if (inRect(px, py, DRAG_BTN)) openDragMenu();
       else if (inRect(px, py, ONLINE_BTN)) openOnline();

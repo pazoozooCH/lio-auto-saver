@@ -1261,7 +1261,7 @@ function render(dt) {
     camWant.set(me.pos.x - fx * back, my + 3.2 + Math.abs(me.speed) * 0.01, me.pos.z - fz * back);
     camAhead.set(me.pos.x + fx * 6, my + 1.2, me.pos.z + fz * 6);
   }
-  if (!cockpit(me.mesh, R.camera, camMode === COCKPIT)) {
+  if (!cockpit(me.mesh, R.camera, camMode === COCKPIT, { steer: me.steer || 0, kmh: Math.abs(me.speed) * 3.6 })) {
     R.camera.position.lerp(camWant, 1 - Math.exp(-dt * 6));
     camLook.lerp(camAhead, 1 - Math.exp(-dt * 10));
     R.camera.lookAt(camLook);

@@ -6352,6 +6352,7 @@ export function startCity({ player, kinds, topSpeed, onExit, pay = () => 0, earn
     S = buildWorld();
     S.ui = buildDom();
     S.ui.root.prepend(S.renderer.domElement);
+    camInput(S.renderer.domElement); // Kamera ziehen/zoomen
     const fx0 = makeEffects(S.scene), wp = { x: 0, z: 0 }; // Rauch und Bremsspuren liegen in der verbogenen Stadt
     loadLook().then(ok => { // schöne Grafik (Bibliotheken aus dem Netz), kommt dazu, sobald geladen
       if (!ok || !S || S.look) return;
@@ -6687,8 +6688,53 @@ function updateHud(dt) {
 const camWant = new THREE.Vector3(), camLook = new THREE.Vector3(), camAhead = new THREE.Vector3();
 // Kamera wechseln (bleibt eingestellt)
 let camMode = 0;
+// Kamera selber einstellen (Wunsch Lionel): auf dem Bild ziehen = um das Auto drehen (im Fahrersitz: umschauen), Mausrad oder
+// zwei Finger = näher/weiter (wird gemerkt: autoRetterCamZoom), Doppeltipp = wieder normal. Beim Fahren dreht sie langsam zurück.
+const camCtl = { yaw: 0, pitch: 0, zoom: Math.max(0.5, Math.min(2.6, +localStorage.getItem('autoRetterCamZoom') || 1)), hold: false, idle: 9, ptr: new Map(), pinch: 0, tapT: 0 };
+function camReset(msg) { camCtl.yaw = 0; camCtl.pitch = 0; camCtl.zoom = 1; localStorage.setItem('autoRetterCamZoom', '1'); if (msg) showMsg('🎥 Kamera wieder normal', 1); }
+function camZoomBy(f) { camCtl.zoom = Math.max(0.5, Math.min(2.6, camCtl.zoom * f)); localStorage.setItem('autoRetterCamZoom', camCtl.zoom.toFixed(2)); }
+function camInput(cv) {
+  const rot = () => (S.ui.root.style.transform || '').includes('rotate'); // gedrehtes Handy: x/y vertauscht
+  const pts = () => [...camCtl.ptr.values()], dist = () => { const [a, b] = pts(); return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  cv.addEventListener('pointerdown', e => {
+    if (!city || city.bigMap) return;
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* geht auch so */ }
+    camCtl.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); camCtl.hold = true; camCtl.idle = 0;
+    if (camCtl.ptr.size === 2) camCtl.pinch = dist();
+    const now = performance.now();
+    if (camCtl.ptr.size === 1) { if (now - camCtl.tapT < 320) { camReset(true); camCtl.tapT = 0; } else camCtl.tapT = now; }
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = camCtl.ptr.get(e.pointerId); if (!p || !city) return;
+    let dx = e.clientX - p.x, dy = e.clientY - p.y; if (rot()) [dx, dy] = [dy, -dx];
+    p.x = e.clientX; p.y = e.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) camCtl.tapT = 0;
+    if (camCtl.ptr.size === 1) {
+      camCtl.yaw += dx * 0.007; camCtl.pitch = Math.max(-0.35, Math.min(1.2, camCtl.pitch - dy * 0.005));
+      camCtl.yaw = Math.atan2(Math.sin(camCtl.yaw), Math.cos(camCtl.yaw));
+    } else if (camCtl.ptr.size === 2) { const d = dist(); camZoomBy(camCtl.pinch / d); camCtl.pinch = d; }
+  });
+  const up = e => { camCtl.ptr.delete(e.pointerId); if (!camCtl.ptr.size) { camCtl.hold = false; camCtl.idle = 0; } else if (camCtl.ptr.size === 1) camCtl.pinch = 0; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { if (!city || city.bigMap) return; e.preventDefault(); camZoomBy(e.deltaY > 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+}
+// Kamera um den Mittelpunkt (px, py, pz) drehen, Abstand mal zoom, höher/tiefer mit pitch
+function orbitCam(px, py, pz, zoom = camCtl.zoom) {
+  const c = Math.cos(camCtl.yaw), s = Math.sin(camCtl.yaw);
+  for (const v of [camWant, camAhead]) { const ox = v.x - px, oz = v.z - pz; v.x = px + ox * c - oz * s; v.z = pz + ox * s + oz * c; }
+  const f = Math.min(1, Math.abs(camCtl.yaw) * 1.5 + Math.abs(camCtl.pitch) * 0.8); // weit gedreht: auf das Auto schauen (bleibt in der Mitte)
+  camAhead.set(camAhead.x + (px - camAhead.x) * f, camAhead.y + (py - camAhead.y) * f, camAhead.z + (pz - camAhead.z) * f);
+  const ox = camWant.x - px, oy = camWant.y - py, oz = camWant.z - pz, d = Math.hypot(ox, oz);
+  camWant.set(px + ox * zoom, py + oy * zoom + camCtl.pitch * d * zoom, pz + oz * zoom);
+  const gy = groundAt(camWant.x, camWant.z); if (gy != null && camWant.y < gy + 0.6) camWant.y = gy + 0.6;
+}
+function stepCam(dt) { // losgelassen: beim Fahren langsam zurück hinter das Auto
+  camCtl.idle += dt;
+  if (!camCtl.hold && camCtl.idle > 1.5 && Math.abs(city.me.speed) > 2 && !city.walk) { const k = Math.exp(-dt * 0.9); camCtl.yaw *= k; camCtl.pitch *= k; }
+}
 function nextCam() {
   if (!city) return;
+  camCtl.yaw = 0; camCtl.pitch = 0;
   camMode = (camMode + 1) % CAM_NAMES.length;
   showMsg(CAM_NAMES[camMode], 1);
 }
@@ -6712,6 +6758,7 @@ function render(dt) {
     const gy = (w.gy || 0) + (w.jy || 0) * 0.6;
     camWant.set(w.x - wx * 4.2, gy + 2.4, w.z - wz * 4.2);
     camAhead.set(w.x + wx * 3, gy + 1.3, w.z + wz * 3);
+    orbitCam(w.x, gy + 1.3, w.z);
     const KI = S.places.kino;
     if (city.movie && KI) { camWant.set(KI.x, 2.6, KI.z - 7); camAhead.set(KI.x, 5, KI.z + 13); }
     else if (KI && w.x > KI.inside.x0 && w.x < KI.inside.x1 && w.z > KI.inside.z0 && w.z < KI.inside.z1) { // im Kino: Kamera bleibt drinnen
@@ -6729,8 +6776,11 @@ function render(dt) {
     if (pkIn(me.pos.x, me.pos.z) && ((city.pkR != null && city.pkR < 2) || (city.pkR == null && (city.pkL || 0) < 3))) camWant.y = Math.min(camWant.y, y + 2.9); // Parkhaus: unter der Decke
     camAhead.set(me.pos.x + fx * 6, y + 1.2, me.pos.z + fz * 6);
   }
+  if (!w && !city.launch && !city.train && camMode !== COCKPIT) orbitCam(me.pos.x, me.alt + city.gy + 1, me.pos.z, city.plane ? Math.min(1.6, camCtl.zoom) : camCtl.zoom);
+  stepCam(dt);
   warpV(camWant); warpV(camAhead);
-  if (!cockpit(me.mesh, cam, camMode === COCKPIT && !w)) {
+  const kmh = Math.abs(me.speed) * 3.6;
+  if (!cockpit(me.mesh, cam, camMode === COCKPIT && !w, { steer: me.steer || 0, kmh, yaw: Math.max(-2.3, Math.min(2.3, camCtl.yaw)), pitch: Math.max(-0.4, Math.min(0.5, camCtl.pitch * 0.6)) })) {
     if (w && me.mesh.userData.driver) me.mesh.userData.driver.visible = false; // ausgestiegen: Sitz bleibt leer
     cam.position.lerp(camWant, 1 - Math.exp(-dt * 6));
     camLook.lerp(camAhead, 1 - Math.exp(-dt * 10));

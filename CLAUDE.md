@@ -45,6 +45,8 @@ Browser-Spiel ohne Build: `index.html` + `game.js` (Spiellogik, Menüs und 2D-Ze
   Finger, bis 10×) und ziehen (`mapView`, `zoomMap`, `panMap`, `mapPoint` beachtet das gedrehte Handy). Kurz antippen (`mapTap`):
   beim eigenen Pfeil = zu, sonst Navi-Ziel 📍 (`setDest`, Bild → Gitter über `unwarpXZ`); Weg durch die Stadtstrassen (`makeRoute`,
   `bfs` über `segOn`), draussen gerade; Linie auf beiden Karten (`drawRoute`), Lichtstrahl am Ziel, Abstand oben links (antippen = löschen). Auf dem Mond `drawMoonMap`.
+  Kamera selber einstellen (`camCtl`, `camInput`, `orbitCam`): auf dem Bild ziehen = um das Auto/die Figur drehen (Fahrersitz: umschauen), Mausrad/zwei Finger =
+  näher/weiter (`autoRetterCamZoom`), Doppeltipp = normal; beim Fahren dreht sie nach dem Loslassen langsam zurück (`stepCam`).
   Testen: `startCityMode()`, dann `window.__city()` (`me`, `cars`, `input`). 🚪/X: aussteigen und zu Fuss gehen (`city.walk`),
   einsteigen ins eigene Auto oder in eines der eigenen Base.
   Polizei nur nach einem Blitzer: Rotlicht-Kamera an jeder zehnten Ampel (`S.redCams`) oder Radarkasten (`S.speedCams`,
@@ -170,6 +172,10 @@ Browser-Spiel ohne Build: `index.html` + `game.js` (Spiellogik, Menüs und 2D-Ze
 - `photo.js`: Fotos der 3D-Fahrzeuge für die Menüs (`drawVehiclePreview` in `game.js`); eigener Renderer, Fotos werden
   nach und nach gemacht (`work()` in der Hauptschleife) und die letzten 90 gemerkt. Ohne three.js bleibt die 2D-Zeichnung.
 - `fx.js`: Kamera-Ansichten beim Fahren (`camView`; `cockpit` = Fahrersitz, Augen `eye` und Fahrer `driver` aus `buildCar`), Reifenrauch und Bremsspuren (Stadt, Rennen, Stuntpark); Driften selbst steckt in der Physik des jeweiligen Modus.
+  Innenraum im Fahrersitz-Bild bei allen Autos (Wunsch Lionel, `buildCabin`/`updateCabin`, einmal je Auto in `userData.cabin`, Lage aus `eye`):
+  Armaturenbrett mit Rundinstrumenten (Nadeln km/h und Drehzahl), Bildschirm, Innenspiegel, Mittelkonsole, Türverkleidungen, Lenkrad dreht mit
+  `steer`, Arme mit Händen auf 10 und 2 Uhr (Farben aus `autoRetterSkin`); `cockpit(mesh, cam, on, { steer, kmh, rpm, yaw, pitch })`.
+  Modelle mit aufgemalten Scheiben (kein durchsichtiges Material, beidseitig, z. B. Jeep Renegade): `seeThrough` gibt dem eigenen Auto im Fahrersitz einseitige Material-Kopien.
   Dazu das Fliegen (`fly: true` in `KINDS`; Stadt, Stuntpark, Rennen): Höhe und Knöpfe hier, Hindernisse im jeweiligen Modus.
   Im Rennen bleibt man über der Strecke (Wände gelten, nicht schneller, `T.clear` = erlaubte Höhe in Tunneln und unter Brücken).
 - `netcars.js`: Mitspieler beim freien Fahren online (Stadt, Stuntpark): senden, glätten, Namensschild, Zusammenstösse.
