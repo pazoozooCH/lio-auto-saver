@@ -3035,7 +3035,7 @@ function drawQuit() {
 // auf dem Startbildschirm ein Update-Knopf; kommt man auf dem Startbildschirm in die App zurück, wird gleich aktualisiert.
 // APP_FILES: alle Dateien des Spiels (beim Hinzufügen einer Datei hier ergänzen).
 const APP_FILES = ['./', 'index.html', 'game.js', 'version.js', 'press3d.js', 'race.js', 'drag.js', 'cars3d.js', 'world3d.js',
-  'online.js', 'sound.js', 'city.js', 'tracks.js', 'stunt.js', 'netcars.js', 'chat.js', 'fx.js', 'viewer.js', 'photo.js', 'outskirts.js', 'country.js', 'moon.js', 'look.js', 'suburbs.js', 'island.js', 'monaco.js', 'carlamps.js', 'review.js', 'service.js', 'party.js', 'rail.js', 'models/lowpoly_generic_suv.glb', 'models/mmc_generic_small_suv.glb', 'models/cullinan.glb', 'models/g_class.glb', 'models/ferrari_488.glb', 'models/lambo_revuelto.glb', 'models/laferrari.glb', 'models/porsche_gt2rs.glb', 'models/porsche_911_4s.glb', 'models/bmw_m4.glb', 'models/corvette_c8.glb', 'models/maybach.glb', 'models/audi_rs6.glb', 'models/audi_r8.glb', 'models/jesko.glb', 'models/koenigsegg_one1.glb', 'models/pagani_imola.glb', 'models/cayenne.glb', 'models/defender.glb', 'models/suburban.glb', 'models/express_van.glb', 'models/mclaren_765lt.glb', 'models/bugatti_tourbillon.glb', 'models/golf_gti.glb', 'models/cadillac_xt6.glb', 'models/police_charger.glb', 'models/urus.glb', 'models/mansory_rr.glb', 'models/trackhawk.glb', 'models/e63_wagon.glb', 'models/porsche_gt3rs.glb', 'models/tiguan_x.glb', 'models/tiguan_2024.glb', 'models/sls_amg.glb', 'models/bmw_x2.glb', 'models/lotus_exige.glb', 'models/jeep_renegade.glb', 'models/mclaren_p1.glb', 'models/ambulance.glb', 'models/bentley_gt.glb', 'models/skoda_kodiaq.glb', 'models/audi_q5.glb', 'models/temerario.glb', 'models/audi_tt_rs.glb', 'models/bmw_m3_touring.glb', 'models/ram_trx.glb', 'models/huracan_spyder.glb', 'models/supra_lb.glb', 'models/vantage_roadster.glb', 'models/aston_dbx.glb', 'models/truck_dumper.glb', 'models/truck_flatbed.glb', 'models/suzuki_swift.glb', 'sounds/car_idle.wav', 'sounds/coupe_idle.wav', 'sounds/gt3rs_idle.wav', 'sounds/hyperev_idle.wav', 'sounds/jeep_idle.wav', 'sounds/kombi_idle.wav', 'sounds/kompakt_idle.wav', 'sounds/luxsuv_idle.wav', 'sounds/muscle_idle.wav', 'sounds/offroad_idle.wav', 'sounds/racer_idle.wav', 'sounds/roadster_idle.wav', 'sounds/sports_idle.wav', 'sounds/supercar_idle.wav', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png'];
+  'online.js', 'sound.js', 'city.js', 'tracks.js', 'stunt.js', 'netcars.js', 'chat.js', 'fx.js', 'viewer.js', 'photo.js', 'outskirts.js', 'country.js', 'moon.js', 'look.js', 'suburbs.js', 'island.js', 'monaco.js', 'carlamps.js', 'review.js', 'service.js', 'party.js', 'rail.js', 'backup.js', 'models/lowpoly_generic_suv.glb', 'models/mmc_generic_small_suv.glb', 'models/cullinan.glb', 'models/g_class.glb', 'models/ferrari_488.glb', 'models/lambo_revuelto.glb', 'models/laferrari.glb', 'models/porsche_gt2rs.glb', 'models/porsche_911_4s.glb', 'models/bmw_m4.glb', 'models/corvette_c8.glb', 'models/maybach.glb', 'models/audi_rs6.glb', 'models/audi_r8.glb', 'models/jesko.glb', 'models/koenigsegg_one1.glb', 'models/pagani_imola.glb', 'models/cayenne.glb', 'models/defender.glb', 'models/suburban.glb', 'models/express_van.glb', 'models/mclaren_765lt.glb', 'models/bugatti_tourbillon.glb', 'models/golf_gti.glb', 'models/cadillac_xt6.glb', 'models/police_charger.glb', 'models/urus.glb', 'models/mansory_rr.glb', 'models/trackhawk.glb', 'models/e63_wagon.glb', 'models/porsche_gt3rs.glb', 'models/tiguan_x.glb', 'models/tiguan_2024.glb', 'models/sls_amg.glb', 'models/bmw_x2.glb', 'models/lotus_exige.glb', 'models/jeep_renegade.glb', 'models/mclaren_p1.glb', 'models/ambulance.glb', 'models/bentley_gt.glb', 'models/skoda_kodiaq.glb', 'models/audi_q5.glb', 'models/temerario.glb', 'models/audi_tt_rs.glb', 'models/bmw_m3_touring.glb', 'models/ram_trx.glb', 'models/huracan_spyder.glb', 'models/supra_lb.glb', 'models/vantage_roadster.glb', 'models/aston_dbx.glb', 'models/truck_dumper.glb', 'models/truck_flatbed.glb', 'models/suzuki_swift.glb', 'sounds/car_idle.wav', 'sounds/coupe_idle.wav', 'sounds/gt3rs_idle.wav', 'sounds/hyperev_idle.wav', 'sounds/jeep_idle.wav', 'sounds/kombi_idle.wav', 'sounds/kompakt_idle.wav', 'sounds/luxsuv_idle.wav', 'sounds/muscle_idle.wav', 'sounds/offroad_idle.wav', 'sounds/racer_idle.wav', 'sounds/roadster_idle.wav', 'sounds/sports_idle.wav', 'sounds/supercar_idle.wav', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png'];
 const UPDATE_BTN = { x: W - 262, y: 14, w: 248, h: 46 };
 const appUpdate = { info: null, busy: false, last: 0 };
 
@@ -4319,6 +4319,7 @@ function drawTitleButtons() {
   drawButton(PRESS_BTN, '🏭 PRESSE', '#21a35b', 15);
   drawButton(TITLE_SHOP_BTN, '🏪 🪙 ' + wallet, '#3657b8', 15);
   drawButton(DAILY_SMALL, daily.claimed ? '🎁 Tag ' + daily.next + ' ✓' : '🎁 Belohnung!', daily.claimed ? '#4b5563' : '#16a34a', 15);
+  drawButton(BACKUP_BTN, '💾 Sicherung', '#334155', 14);
 }
 
 // --- Tägliche Belohnung ---
@@ -4375,6 +4376,7 @@ function dailyTap(px, py) {
 }
 // Kleiner Knopf auf dem Startbildschirm: Kalender nochmals ansehen
 const DAILY_SMALL = { x: 20, y: 74, w: 140, h: 40 };
+const BACKUP_BTN = { x: 20, y: 122, w: 140, h: 36 }; // 💾 Sicherung (backup.js)
 
 // --- Rennstrecke: Cups, Fahrzeugwahl und Pokale ---
 // Höchstgeschwindigkeit auf der Rennstrecke in m/s: mehr PS = schneller (race.js benutzt dieselbe Formel)
@@ -5119,6 +5121,7 @@ canvas.addEventListener('pointerdown', e => {
       partySong(); // Geburtstag: einmal „Happy Birthday“
       if (daily.open) { dailyTap(px, py); return; }
       if (inRect(px, py, DAILY_SMALL)) { daily.open = true; return; }
+      if (inRect(px, py, BACKUP_BTN)) { import('./backup.js').then(m => m.openBackupPanel({ version: versionText() })).catch(() => showMenuMsg('Sicherung braucht Internet')); return; }
       if (inRect(px, py, QUIT_BTN)) quitApp();
       else if (appUpdate.info && inRect(px, py, UPDATE_BTN)) applyUpdate();
       else if (inRect(px, py, VERSION_AREA)) secretTap();
@@ -5191,3 +5194,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+// Spielstand automatisch im Internet sichern (backup.js; Code im Knopf 💾 Sicherung)
+import('./backup.js').then(m => m.startBackup({ version: versionText() })).catch(() => {});

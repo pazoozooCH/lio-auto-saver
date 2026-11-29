@@ -6,6 +6,17 @@
       ".read": false,
       ".write": false
     },
+    "backups": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[a-z0-9]{12}$/)",
+        ".write": "auth != null && $code.matches(/^[a-z0-9]{12}$/)",
+        ".validate": "newData.hasChildren(['d', 't']) && newData.child('t').val() === now && (!data.exists() || now - data.child('t').val() >= 5000)",
+        "d": { ".validate": "newData.isString() && newData.val().length <= 400000" },
+        "t": { ".validate": "newData.isNumber()" },
+        "v": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "$other": { ".validate": false }
+      }
+    },
     "reviewKeys": {
       ".read": false,
       ".write": false

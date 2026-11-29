@@ -231,6 +231,10 @@ Browser-Spiel ohne Build: `index.html` + `game.js` (Spiellogik, Menüs und 2D-Ze
   (7 Stück: Schranken, Andreaskreuz, Blinklicht, Glocke). Zug (Lok + 3 Wagen, bis 120 km/h) fährt im Kreis, hält 10 s (`stepRail`);
   city.js: `stepTrain` (Hupe, Unfall über `trainHit` mit Höhe), zu Fuss am Bahnsteig X = einsteigen (`boardTrain`, `city.train`), am Bahnhof
   X = aussteigen (`leaveTrain`); Gelände eben über `railDist` in height() (nicht auf der Brücke), Boden `railGround`, Karte 🚉/🚆.
+- `backup.js`: Sicherung des Spielstands im Internet (Wunsch Lionel, nachdem der Spielstand im Fenster der Claude-App weg war):
+  je Gerät ein Code (12 Zeichen, `autoRetterBackupCode`), alle `autoRetter…`-Einträge alle 3 min (wenn geändert) und beim Verlassen
+  nach `backups/<Code>` (Regeln in database.rules.json); Knopf 💾 Sicherung im Startbild (`openBackupPanel`: Code zeigen, jetzt sichern,
+  mit Code Spielstand holen = ersetzen und neu laden). Auf 8124 nur von Hand.
 - `world3d.js`: Baukasten für die Landschaften (Rauschen, Oberflächen mit Relief, Gelände, Wolken, Staub, Lichtstrahlen).
 Texte im Spiel sind Deutsch (Schweizer Schreibweise, kein ß).
 
