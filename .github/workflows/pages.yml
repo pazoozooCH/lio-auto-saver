@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # zum Nachschauen, ob das hochgeladene Paket schon sichtbar ist
   pages: write
   id-token: write
 
@@ -39,5 +40,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # GitHub listet das eben hochgeladene Paket manchmal erst nach ein paar Sekunden. deploy-pages fragt sofort nach
+      # und brach dann mit „No artifacts named github-pages were found“ ab (etwa jeder 7. Lauf). Darum hier warten, bis es da ist.
+      - name: Warten, bis das Paket sichtbar ist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 24); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" -q '.total_count' || echo 0)
+            if [ "${n:-0}" -ge 1 ]; then echo "Paket sichtbar nach $(( (i - 1) * 5 )) s"; exit 0; fi
+            sleep 5
+          done
+          echo "Paket nach 2 Minuten noch nicht sichtbar, versuche es trotzdem"
       - id: deployment
         uses: actions/deploy-pages@v4
