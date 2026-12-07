@@ -1,0 +1,16 @@
+# The services of this repository for the InfTec workbench (inftec build, test, lint, format, and
+# run), which reads this file from its clone when the repository was added with
+# 'inftec repo add'. The keys are described in the workbench's docs/services.md.
+services:
+  # A browser game without a build: serve.py serves it and writes version.js.
+  lio-auto-saver:
+    dir: .
+    commands:
+      run:
+        argv: [python3, serve.py, --port, "${port}", --host, 127.0.0.1]
+    port:
+      default: 8123
+      offset: 7
+    ready:
+      url: http://127.0.0.1:${port}/
+      timeout: 30
